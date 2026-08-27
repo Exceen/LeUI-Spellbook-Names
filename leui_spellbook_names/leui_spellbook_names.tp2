@@ -1,0 +1,590 @@
+BACKUP ~leui_spellbook_names/backup~
+AUTHOR ~community patch~
+VERSION ~1.0~
+
+LANGUAGE
+	~English~ ~en_US~ ~leui_spellbook_names/lang/en_US/setup.tra~
+
+BEGIN @0
+
+REQUIRE_PREDICATE FILE_EXISTS_IN_GAME ~UI.menu~ @10
+REQUIRE_PREDICATE (MOD_IS_INSTALLED ~LeUI.tp2~ 0) @11
+
+// Rewrites LeUI's MAGE spellbook (bookListMage) from a 4-column icon
+// grid into a 1-column list showing icon + always-visible spell name,
+// mirroring the layout LeUI already uses in MAGE_CHOOSE_CONTINGENCY.
+//
+// The 24 fixed-position spellTooltip overlays are dropped with the grid: they
+// were anchored to grid cell coordinates and would float over the name text.
+// Right-click still opens full spell details via showSpellDetails().
+//
+// Install LAST -- after LeUI and after Remastered Spell Icons. The match text
+// below includes Remastered Spell Icons' "area 10 10 42 42 scaleToClip"
+// suffix, so installing before that mod will not match and will FAIL loudly.
+//
+// Five-tilde delimiters are required: the menu text contains Lua "~=".
+
+COPY_EXISTING ~UI.menu~ ~override~
+	REPLACE_TEXTUALLY EXACT_MATCH ~~~~~	list
+	{
+		column
+		{
+			width 25
+			label
+			{
+				enabled "bookSpells[4 * rowNumber - 3] ~= nil"
+				area 0 0 -1 -1
+				bam lua "bookSpells[4 * rowNumber - 3].icon" area 10 10 42 42 scaleToClip
+				align center center
+			}
+		}
+		column
+		{
+			width 25
+			label
+			{
+				enabled "bookSpells[4 * rowNumber - 2] ~= nil"
+				area 0 0 -1 -1
+				bam lua "bookSpells[4 * rowNumber - 2].icon" area 10 10 42 42 scaleToClip
+				align center center
+			}
+		}
+		column
+		{
+			width 25
+			label
+			{
+				enabled "bookSpells[4 * rowNumber - 1] ~= nil"
+				area 0 0 -1 -1
+				bam lua "bookSpells[4 * rowNumber - 1].icon" area 10 10 42 42 scaleToClip
+				align center center
+			}
+		}
+		column
+		{
+			width 25
+			label
+			{
+				enabled "bookSpells[4 * rowNumber] ~= nil"
+				area 0 0 -1 -1
+				bam lua "bookSpells[4 * rowNumber].icon" area 10 10 42 42 scaleToClip
+				align center center
+			}
+		}
+		area 154 204 266 372
+		name "bookListMage"
+		scrollbar 'GUISBR'
+		rowheight 62
+		hidehighlight
+		table "makeTable(math.ceil(#bookSpells / 4))"
+		var currentBookSpell
+		sound ""
+		action
+		"
+			currentBookSpell = 4 * (currentBookSpell - 1) + cellNumber
+			if bookSpells[currentBookSpell] and #bottomSpells < #bottomSpellsPlaceHolder then
+				createMageMemorizationSparkle(62 * (cellNumber - 1), 0, 62, 62, 'bookListMage', -1)
+				Infinity_PlaySound('GAM_24')
+				showMageMemorizationFlash = true
+				mageScreen:MemorizeSpell(bookSpells[currentBookSpell].level, bookSpells[currentBookSpell].index)
+			end
+		"
+		actionAlt
+		"
+			local idx = 4 * (currentBookSpell - 1) + cellNumber
+			if bookSpells[idx] then
+				showSpellDetails(bookSpells[idx])
+			end
+		"
+		actionEnter	"currentBookSpell = mouseoverRow"
+		actionExit	"currentBookSpell = 0"
+	}
+	text
+	{
+		area 154 204 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 1)"
+	}
+	text
+	{
+		area 216 204 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 2)"
+	}
+	text
+	{
+		area 278 204 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 3)"
+	}
+	text
+	{
+		area 340 204 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 4)"
+	}
+	text
+	{
+		area 154 266 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 1)"
+	}
+	text
+	{
+		area 216 266 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 2)"
+	}
+	text
+	{
+		area 278 266 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 3)"
+	}
+	text
+	{
+		area 340 266 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 4)"
+	}
+	text
+	{
+		area 154 328 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 1)"
+	}
+	text
+	{
+		area 216 328 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 2)"
+	}
+	text
+	{
+		area 278 328 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 3)"
+	}
+	text
+	{
+		area 340 328 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 4)"
+	}
+	text
+	{
+		area 154 390 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 1)"
+	}
+	text
+	{
+		area 216 390 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 2)"
+	}
+	text
+	{
+		area 278 390 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 3)"
+	}
+	text
+	{
+		area 340 390 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 4)"
+	}
+	text
+	{
+		area 154 452 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 1)"
+	}
+	text
+	{
+		area 216 452 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 2)"
+	}
+	text
+	{
+		area 278 452 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 3)"
+	}
+	text
+	{
+		area 340 452 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 4)"
+	}
+	text
+	{
+		area 154 514 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 1)"
+	}
+	text
+	{
+		area 216 514 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 2)"
+	}
+	text
+	{
+		area 278 514 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 3)"
+	}
+	text
+	{
+		area 340 514 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(bookSpells, 4)"
+	}
+~~~~~ ~~~~~	list
+	{
+		column
+		{
+			width 25
+			label
+			{
+				enabled "bookSpells[rowNumber] ~= nil"
+				area 0 0 -1 -1
+				bam lua "bookSpells[rowNumber].icon" area 2 2 40 40 scaleToClip
+				align center center
+			}
+		}
+		column
+		{
+			width 75
+			label
+			{
+				enabled "bookSpells[rowNumber] ~= nil"
+				area 10 0 -1 -1
+				text lua "Infinity_FetchString(bookSpells[rowNumber].name)"
+				text style "normal_parchment"
+				text align left center
+			}
+		}
+		area 154 204 266 372
+		name "bookListMage"
+		scrollbar 'GUISBR'
+		rowheight 44
+		hidehighlight
+		table "makeTable(#bookSpells)"
+		var currentBookSpell
+		sound ""
+		action
+		"
+			if bookSpells[currentBookSpell] and #bottomSpells < #bottomSpellsPlaceHolder then
+				createMageMemorizationSparkle(0, 0, 44, 44, 'bookListMage', -1)
+				Infinity_PlaySound('GAM_24')
+				showMageMemorizationFlash = true
+				mageScreen:MemorizeSpell(bookSpells[currentBookSpell].level, bookSpells[currentBookSpell].index)
+			end
+		"
+		actionAlt
+		"
+			if bookSpells[currentBookSpell] then
+				showSpellDetails(bookSpells[currentBookSpell])
+			end
+		"
+		actionEnter	"currentBookSpell = mouseoverRow"
+		actionExit	"currentBookSpell = 0"
+	}
+~~~~~
+	BUT_ONLY
+
+BEGIN @1
+
+REQUIRE_PREDICATE FILE_EXISTS_IN_GAME ~UI.menu~ @10
+REQUIRE_PREDICATE (MOD_IS_INSTALLED ~LeUI.tp2~ 0) @11
+
+// Rewrites LeUI's PRIEST spellbook (bookListPriest) from a 4-column icon
+// grid into a 1-column list showing icon + always-visible spell name,
+// addressing spells by full path rather than the bookSpells alias, matching how LeUI wrote the priest grid.
+//
+// The 24 fixed-position spellTooltip overlays are dropped with the grid: they
+// were anchored to grid cell coordinates and would float over the name text.
+// Right-click still opens full spell details via showSpellDetails().
+//
+// Install LAST -- after LeUI and after Remastered Spell Icons. The match text
+// below includes Remastered Spell Icons' "area 10 10 42 42 scaleToClip"
+// suffix, so installing before that mod will not match and will FAIL loudly.
+//
+// Five-tilde delimiters are required: the menu text contains Lua "~=".
+
+COPY_EXISTING ~UI.menu~ ~override~
+	REPLACE_TEXTUALLY EXACT_MATCH ~~~~~	list
+	{
+		column
+		{
+			width 25
+			label
+			{
+				enabled "characters[id].priestSpells[currentSpellLevel][4 * rowNumber - 3] ~= nil"
+				area 0 0 -1 -1
+				bam lua "characters[id].priestSpells[currentSpellLevel][4 * rowNumber - 3].icon" area 10 10 42 42 scaleToClip
+				align center center
+			}
+		}
+		column
+		{
+			width 25
+			label
+			{
+				enabled "characters[id].priestSpells[currentSpellLevel][4 * rowNumber - 2] ~= nil"
+				area 0 0 -1 -1
+				bam lua "characters[id].priestSpells[currentSpellLevel][4 * rowNumber - 2].icon" area 10 10 42 42 scaleToClip
+				align center center
+			}
+		}
+		column
+		{
+			width 25
+			label
+			{
+				enabled "characters[id].priestSpells[currentSpellLevel][4 * rowNumber - 1] ~= nil"
+				area 0 0 -1 -1
+				bam lua "characters[id].priestSpells[currentSpellLevel][4 * rowNumber - 1].icon" area 10 10 42 42 scaleToClip
+				align center center
+			}
+		}
+		column
+		{
+			width 25
+			label
+			{
+				enabled "characters[id].priestSpells[currentSpellLevel][4 * rowNumber] ~= nil"
+				area 0 0 -1 -1
+				bam lua "characters[id].priestSpells[currentSpellLevel][4 * rowNumber].icon" area 10 10 42 42 scaleToClip
+				align center center
+			}
+		}
+		area 138 200 266 372
+		name "bookListPriest"
+		scrollbar 'GUISBR'
+		rowheight 62
+		hidehighlight
+		table "makeTable(math.ceil(#characters[id].priestSpells[currentSpellLevel] / 4))"
+		var currentBookSpell
+		sound ""
+		action
+		"
+			currentBookSpell = 4 * (currentBookSpell - 1) + cellNumber
+			if characters[id].priestSpells[currentSpellLevel][currentBookSpell] and #bottomSpells < #bottomSpellsPlaceHolder then
+				createPriestMemorizationSparkle(62 * (cellNumber - 1), 0, 62, 62, 'bookListPriest', -1)
+				Infinity_PlaySound('GAM_24')
+				showPriestMemorizationFlash = true
+				priestScreen:MemorizeSpell(characters[id].priestSpells[currentSpellLevel][currentBookSpell].level, characters[id].priestSpells[currentSpellLevel][currentBookSpell].index)
+			end
+		"
+		actionAlt
+		"
+			local idx = 4 * (currentBookSpell - 1) + cellNumber
+			if characters[id].priestSpells[currentSpellLevel][idx] then
+				showSpellDetails(characters[id].priestSpells[currentSpellLevel][idx])
+			end
+		"
+		actionEnter	"currentBookSpell = mouseoverRow"
+		actionExit	"currentBookSpell = 0"
+	}
+	text
+	{
+		area 138 200 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 1)"
+	}
+	text
+	{
+		area 200 200 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 2)"
+	}
+	text
+	{
+		area 262 200 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 3)"
+	}
+	text
+	{
+		area 324 200 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 4)"
+	}
+	text
+	{
+		area 138 262 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 1)"
+	}
+	text
+	{
+		area 200 262 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 2)"
+	}
+	text
+	{
+		area 262 262 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 3)"
+	}
+	text
+	{
+		area 324 262 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 4)"
+	}
+	text
+	{
+		area 138 324 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 1)"
+	}
+	text
+	{
+		area 200 324 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 2)"
+	}
+	text
+	{
+		area 262 324 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 3)"
+	}
+	text
+	{
+		area 324 324 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 4)"
+	}
+	text
+	{
+		area 138 386 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 1)"
+	}
+	text
+	{
+		area 200 386 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 2)"
+	}
+	text
+	{
+		area 262 386 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 3)"
+	}
+	text
+	{
+		area 324 386 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 4)"
+	}
+	text
+	{
+		area 138 448 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 1)"
+	}
+	text
+	{
+		area 200 448 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 2)"
+	}
+	text
+	{
+		area 262 448 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 3)"
+	}
+	text
+	{
+		area 324 448 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 4)"
+	}
+	text
+	{
+		area 138 510 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 1)"
+	}
+	text
+	{
+		area 200 510 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 2)"
+	}
+	text
+	{
+		area 262 510 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 3)"
+	}
+	text
+	{
+		area 324 510 62 62
+		ignoreEvents
+		tooltip lua "spellTooltip(characters[id].priestSpells[currentSpellLevel], 4)"
+	}
+~~~~~ ~~~~~	list
+	{
+		column
+		{
+			width 25
+			label
+			{
+				enabled "characters[id].priestSpells[currentSpellLevel][rowNumber] ~= nil"
+				area 0 0 -1 -1
+				bam lua "characters[id].priestSpells[currentSpellLevel][rowNumber].icon" area 2 2 40 40 scaleToClip
+				align center center
+			}
+		}
+		column
+		{
+			width 75
+			label
+			{
+				enabled "characters[id].priestSpells[currentSpellLevel][rowNumber] ~= nil"
+				area 10 0 -1 -1
+				text lua "Infinity_FetchString(characters[id].priestSpells[currentSpellLevel][rowNumber].name)"
+				text style "normal_parchment"
+				text align left center
+			}
+		}
+		area 138 200 266 372
+		name "bookListPriest"
+		scrollbar 'GUISBR'
+		rowheight 44
+		hidehighlight
+		table "makeTable(#characters[id].priestSpells[currentSpellLevel])"
+		var currentBookSpell
+		sound ""
+		action
+		"
+			if characters[id].priestSpells[currentSpellLevel][currentBookSpell] and #bottomSpells < #bottomSpellsPlaceHolder then
+				createPriestMemorizationSparkle(0, 0, 44, 44, 'bookListPriest', -1)
+				Infinity_PlaySound('GAM_24')
+				showPriestMemorizationFlash = true
+				priestScreen:MemorizeSpell(characters[id].priestSpells[currentSpellLevel][currentBookSpell].level, characters[id].priestSpells[currentSpellLevel][currentBookSpell].index)
+			end
+		"
+		actionAlt
+		"
+			if characters[id].priestSpells[currentSpellLevel][currentBookSpell] then
+				showSpellDetails(characters[id].priestSpells[currentSpellLevel][currentBookSpell])
+			end
+		"
+		actionEnter	"currentBookSpell = mouseoverRow"
+		actionExit	"currentBookSpell = 0"
+	}
+~~~~~
+	BUT_ONLY
