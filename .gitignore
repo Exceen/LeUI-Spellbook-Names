@@ -1,3 +1,28 @@
+# WeiDU install artifacts (created in the game folder, never committed)
+backup/
 leui_spellbook_names/backup/
 *.DEBUG
+*.debug
+setup-*.exe
+setup-leui_spellbook_names
+setup-leui_spellbook_names.command
+WeiDU.log
+weidu.log
+weidu.conf
+
+# Packaging output
+*.iemod
+*.zip
+*.tar.gz
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS / editor
 .DS_Store
+._*
+*.swp
+*~
+.idea/
+.vscode/
